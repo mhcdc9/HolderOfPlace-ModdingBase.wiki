@@ -6,12 +6,12 @@ This is the landing page for all things modding for this game (that I know of). 
 - [Instructions to install HOP modding base](https://github.com/mhcdc9/HolderOfPlace-ModdingBase)
 
 ## Want To Play?
-- Installing mods
+- [Downloading, Installing, and Updating Mods](https://github.com/mhcdc9/HolderOfPlace-ModdingBase/wiki/Downloading,-Installing,-and-Updating-Mods)
 - List of mod links [TBA]
 
 ## Want To Create?
-- Command Line and in-game inspection
-- Your first mod
+- [Command Line and In-game Inspection](https://github.com/mhcdc9/HolderOfPlace-ModdingBase/wiki/Command-Line-and-In%E2%80%90game-Inspection)
+- Your first mod [TBA]
 - Creating a relic mod [TBA]
 - Creating cards [TBA]
 
@@ -19,3 +19,6 @@ This is the landing page for all things modding for this game (that I know of). 
 - Fork the repository and create a meaningful change (new command, fix a bug, etc).
 - Send a pull request.
 - Once I accept it, I'll send a collaborator link as well.
+
+## Questions?
+- [Join this game's Discord server](https://discord.gg/5vGXjkkr) and ping me ( @MichaelC ). I'll eventually answer.
