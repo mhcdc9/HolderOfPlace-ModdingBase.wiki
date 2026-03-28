@@ -11,7 +11,9 @@ This is the landing page for all things modding for this game (that I know of). 
 
 ## Want To Create?
 - [Command Line and In-game Inspection](https://github.com/mhcdc9/HolderOfPlace-ModdingBase/wiki/Command-Line-and-In%E2%80%90game-Inspection)
-- Your first mod [TBA]
+- [Starting your first mod](https://github.com/mhcdc9/HolderOfPlace-ModdingBase/wiki/Making-Your-First-Mod)
+- [Building and Running your Mod](https://github.com/mhcdc9/HolderOfPlace-ModdingBase/wiki/Building-and-Running-your-Mod)
+- [API: The HopMod Class](https://github.com/mhcdc9/HolderOfPlace-ModdingBase/wiki/API:-HopMod-Class)
 - Creating a relic mod [TBA]
 - Creating cards [TBA]
 
