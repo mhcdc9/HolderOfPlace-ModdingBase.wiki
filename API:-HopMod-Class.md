@@ -59,6 +59,7 @@ When a mod is turned on, the `OnEnable()` method will run. Similarly, the `OnDis
 Since the base cards and events are not made until a run is generated, `OnEnable()` should not be used for creating cards or events (save that for `CreateAssets`). `OnEnable()` and `OnDisable()` are typically used for hooking/unhooking onto events in the `ModEvents` class.
 
 ### Notes
+- **base.OnEnable()** and **base.OnDisable()** must be called in the respective methods.
 - There are two places where `OnEnable()` is run: when the mod settings is open or the moment `TitleScreenControl` class is instantiated (if the mod was enabled in the last play session). Please keep this in mind if you are trying to reference game objects in the current scene.
 - `OnEnable()` and `OnDisable()` can run several times in the same play session (if the player continually turns the mod on and off).
 
@@ -70,11 +71,13 @@ Since the base cards and events are not made until a run is generated, `OnEnable
 protected override void OnEnable()
 {
     DebugLog("MyMod", Guid + " has been enabled.");
+    base.OnEnable();
 }
 
 protected override void OnDisable()
 {
     DebugLog("MyMod", Guid + " has been disabled.");
+    base.OnDisable();
 }
 ```
 
@@ -85,11 +88,13 @@ protected override void OnDisable()
 protected override void OnEnable()
 {
     ModEvents.OnCardGenerated += Foo;
+    base.OnEnable();
 }
 
 protected override void OnDisable()
 {
     ModEvents.OnCardGenerated -= Foo;
+    base.OnDisable();
 }
 
 public void Foo(Card card)
