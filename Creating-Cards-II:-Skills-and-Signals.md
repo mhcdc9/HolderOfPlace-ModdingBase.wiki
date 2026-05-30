@@ -1,12 +1,18 @@
-In the previous tutorial, we learned how to make a traitless card and put it into the game. This tutorial will build on that and make cards with simple traits. 
+In the previous tutorial, we learned how to make a traitless card and put it into the game. This tutorial will build on that and make cards with simple traits. Topics touched on in this tutorial is available in the [footnotes](#footnotes) section at the bottom of this page.
+
+If you have not done the previous tutorial, here is a link to that: [Part I: Creating a Card](https://github.com/mhcdc9/HolderOfPlace-ModdingBase/wiki/Creating-Cards-I:-Your-First-Card)
 
 # Reading Card Mappings
 
 Before jumping into card creation, it is important to know how to read the cards already in the game. If your card has a simple trait, there is probably a few close counterparts already in the base game to look at. If you are planning to make the most mind-bending trait, then you should look at more than just a few cards. 
 
+
+
 ## Initiate
 
-Open the game, start a run, and type in the command `map Initiate`. [Alternatively, using the Unity Explorer, you can find the ObjMapper class and manually call the method `MapAllCards()` to make a txt file with all of the information.] This should spit out a series of lines in the command window (the separate that's opens with the modded version of the game). With slight changes (ObjMapper is constantly changing), the mapping looks something like this:
+Open the game, start a run, and type in the command `map Initiate`. [Alternatively, using the Unity Explorer, you can find the ObjMapper class and manually call the method `MapAllCards()` to make a txt file with all of the information.] This should spit out a series of lines in the debug window (the separate that's opens with the modded version of the game). With slight changes (ObjMapper is constantly changing), the mapping looks something like this:
+
+<img align="left"  img width="160" height="240" alt="image" src="https://github.com/user-attachments/assets/6d38af09-206c-492b-a822-3a23455414ab" />
 
 ```
 ============
@@ -24,47 +30,47 @@ Keys: Permanent[1, Generator[1, EarlyFaith[1,
 -[ST]Mark_Status_ConditionalValue(StartEffect): Permanent[1, PositiveValue[1, Trait[1,
 ```
 
-### Reading basic card info
+We will read this line by line.
 
-Let's take this line by line.
+### Basic Card Info
 
-`Initiate (Initiate)`: The first line is the internal name (title) of the card.
+`Initiate (Initiate)`: This is the internal name of the card with its title in parentheses "()".
 
-`At the start of combat, gain *BI**Pink*+1 Faith*CE**BIE*`: This is the description on the card. Note that there are some special text display codes used:
+`At the start of combat, gain *BI**Pink*+1 Faith*CE**BIE*`: This is the description on the card. Note that it uses some text formatting codes. These codes will come in pairs and can be recognized by their surrounding asterisks "*".
 
 - `*BI*`: Bold and Italics
 - `*Pink*`: Pink Text Color
 - `*CE*`: (Color End) Revert Text Color (back to white)
-- `*BIE*: End Bold and Italics
+- `*BIE*`: End Bold and Italics
 
 `Keys: Permanent[1, Generator[1, EarlyFaith[1,`: Every object we see on a card will have several tags known as **keys**. These are the keys the card itself is tagged with. Each key stores a number (if a key doesn't exist, the number it stores is assumed zero). Each key's meaning is context-dependent, but here is what it means what these card keys mean:
 
 - `Permanent[1`: The card is a permanent part of your party (not a summon).
-- `Generator[1`: [Possibly Unused Key] This card is marked as a (faith) generator.
-- `EarlyFaith[1`: This card is an early source of faith. It will show up much more often when you are low on faith.
+- `Generator[1`: [Possibly Unused Key] This card is marked as a resource generator.
+- `EarlyFaith[1`: This card is an early source of faith. This follower will show up much more often when you are low on faith.
 
  ### Parsing Card Effects
 
-**Card Effects have a tree structure!** The dashes "-" and bars "|" how nested that particular item is. At a glance, you should see be able to see the following:
+**Card Effects have a tree structure!** The dashes "-" and bars "|" tells you how nested that particular item is. At a glance, you should see be able to see the following:
 - Initiate has two items (let's call them children) marked with only one dash "-": one is a [SK]ill and the other is a [ST]atus. 
 - The [SK]ill has 5 children (those directly below it with "--" or "-|"): 1 [T]argeting and 4 [SG] (signals). 
-- One of these [SG]nals has something extra info as a children, but it has no moniker.
+- One of these [SG]nals has something extra info as a children, but it has no designation.
 
 Once you can recognize that, we can continue.
 
-`-[SK]Mark_Skill(Faith): PreCombat[1, Trait[1,`: This is the start of a skill. **(1) When a condition is met**, a skill will **(2) target a card**, and then **(3) do something**. We will know more about it as we parse its children. Its keys tell the following:
-- `PreCombat[1`: This skill will activate before the start of combat. All "timing" keys will be provided in the footnotes.
+`-[SK]Mark_Skill(Faith): PreCombat[1, Trait[1,`: This is the start of a skill. **(1) When a condition is met**, a skill will **(2) target a card**, and then **(3) do something**. We will know more about it as we parse its children. The keys should tell you (1), its child targeting tells you (2), and its signals tell you (3). This skill's keys tell the following:
+- `PreCombat[1`: This skill will activate before the start of combat. All "trigger" keys will be provided in the [footnotes](#footnotes).
 - `Trait[1`: This skill is part of the card's trait. This tag is useful for other cards such as Fractured Aspect.
 
-`-|[T]Targeting_ToSelf: `: Every skill needs a targeting. Targetings selects a single* card to be the target. Based on the name, this targeting targets itself. There are no keys here because there is nothing more to say.
+`-|[T]Targeting_ToSelf: `: Every skill needs a targeting. Targetings selects a single* card to be the target. Based on the name, this targeting targets the user. There are no keys here because there is nothing more to say.
 
 `--[SG]Signal_FateChange: Target[1, Value[1, NumberEffect[1,`: This is a signal. When a skill is activated, all of the signals will perform some small task. Based on its class name `Signal_FateChange`, this signal gives you faith.
 - `Target[1`: A signal can either be applied to the user or the target (they are both the same in this case). 1 applies to the target, 0 applies to the user.
 - `Value[1`: The signal will provide 1 faith.
-- `NumberEffect[1`: A visual effect will appear to tell the player they have gained 1 faith.
+- `NumberEffect[1`: A visual effect above the follower will appear to tell the player they have gained faith.
 
-`--[SG]AnimEffect(AE_Faith):Target[0,`: This signal performs the an animation on the card. The class of signals has some extra information not stored in the normal keybase. This extra info is located in the parentheses.
-- `AE_Faith`: This is the animation for the card to gain faith (a pink symbol appears on the card). A list of all used animations is provided in the footnotes.
+`--[SG]AnimEffect(AE_Faith):Target[0,`: This signal performs the an animation on the card. Some signals require a specific key or value to even operate. If this happens for a signal, that information will be located in parentheses.
+- `AE_Faith`: This is the animation for the card to gain faith (a pink symbol appears on the card). A list of all used animations is provided in the [footnotes](#footnotes).
 - `Target[0`: This signal is applied to the user.
 
 `--|"[Source] gains *Pink*+[Value1] Faith*CE*"`: The above animation effect signal will print something in the log when applied.
@@ -75,7 +81,7 @@ Once you can recognize that, we can continue.
 
 `--[SG]SoundFX(Faith):Target[0,`: This signal performs the faith sound effect. This is the last child of the skill.
 
-`-[ST]Mark_Status_ConditionalValue(StartEffect): Permanent[1, PositiveValue[1, Trait[1,`: Statuses do a wide variety of things that we will not get into in this tutorial. This one merely says that this card has a StartEffect. This is useful for effects that only target cards with start effects (although none come to mind...).
+`-[ST]Mark_Status_ConditionalValue(StartEffect): Permanent[1, PositiveValue[1, Trait[1,`: Statuses do a wide variety of things that we will not get into in this tutorial. This one merely says that this card has a StartEffect. This is useful for effects that only target cards with start effects (Ex. Ritualist for death effects).
 - `StartEffect`: This is the name of the mark.
 - `Permanent[1`: This effect will not be removed at the end of combat.
 - `PositiveValue[1`: This value can only be positive. [Verification needed]
@@ -84,9 +90,12 @@ Once you can recognize that, we can continue.
 This is a lot to take in. Once you understand the structure of a card effect, implementing your own should be much easier.
 
 Here are two more cards with simple effects if you want some more practice. 
+
 ## Templar
 
 Can you guess what `InvokeChannel[1.5` should mean?
+
+<img align="left"  img width="160" height="240" alt="image" src="https://images.steamusercontent.com/ugc/17891683078262713799/32F4FB5276D578D994C11CABA5356F7AD472C4C4/" />
 
 ```
 ============
@@ -108,6 +117,9 @@ Keys: Permanent[1,
 ## Hoarder
 
 For Hoarder, please ignore the line marked with [C]. This is a [C]ondition that is either unused or skips the card on the first playthrough [Verification needed].
+
+<img align="left"  img width="160" height="240" alt="image" src="https://images.steamusercontent.com/ugc/11721249048993812522/47DEB251CE33C8E3FE8B2B15E29000451F8D4A5D/" />
+
 ```
 ============
 Hoarder (Hoarder)
@@ -138,9 +150,11 @@ using static ModUtils.KeyLib;
 using static ModUtils.MarkFactory;
 ```
 
+These lines say that any static helper method.fields of `KeyLib` and `MarkFactory` can be used without typing `KeyLib.` or `MarkFactory.`. This will save about 8-12 character per line of code. It is technically optional, but functionally required for a decent workflow.
+
 ## Recreating the Initiate Card
 
-If you going to recreate the Initiate without duplication, then you will be glad to know that `MarkFactory` contains a method to make entire effects, one of which is faith gain! Here is what the code would look like to recreate Initiate
+If you going to recreate the Initiate without duplication, then you will be glad to know that `MarkFactory` contains a method to make entire arrays of signals, one of which is faith gain! Here is what the code would look like to recreate Initiate:
 
 ```C#
 //This code should be in or called by the CreateAssets method
@@ -166,35 +180,39 @@ All but the last six lines were covered in the previous tutorial (there's a smal
 
 `AddSkills(params Mark_Skill[] skills)`: This method adds one or more skills to the card. If there are multiple skills, there are separated with a comma. For our code, we are only adding one (seemingly very long) skill. 
 
-`NewMark<T>(string name, params string[] keys)`: This method creates a new mark (skill/status) but it needs to be specified as "T". Then, we can give the skill/status a name and keys. We want a skill, so T becomes `Mark_Skill`. We name the skill "Faith" and give it the keys POSTCOMBAT and TRAIT, which are keylib-shortcuts for "PostCombat[1" and "Trait[1".
+`NewMark<T>(string name, params string[] keys)`: This method creates a new mark (skill/status) but it needs to be specified as "T". Then, we can give the skill/status a name and keys. We want a skill, so T becomes `Mark_Skill`. We name the skill "Faith" and give it the keys POSTCOMBAT and TRAIT, which are `KeyLib`-shortcuts for "PostCombat[1" and "Trait[1".
 
-`AddTargeting(params Targeting[] targetings)`: This method adds one or more targetings to our skill. We only need one targeting for the effect at hand.
+`AddTargeting(params Targeting[] targetings)`: This method adds one or more targetings to our skill. We only need one targeting for this effect.
 
-`NewTargeting<T>(parmas string[] keys)`: This method creates a new targeting of type T. As we saw in the mapping section T should be `Targeting_ToSelf` and it has no keys.
+`NewTargeting<T>(parmas string[] keys)`: This method creates a new targeting of type T. As we saw in the mapping section T should be `Targeting_ToSelf` and it needs no keys.
 
 `AddSignals(params Signal[] signals)`: This line adds one or more signals to our skill. From what we saw, we need to add four signals, but there is a shortcut...
 
 `Effect_AddFaith(float value=1, float bonusDelay = 0)`: This method creates a group (array) of four signals, all related to gaining faith. We want this effect to gain 1 faith and have the default delay, which is exactly what the default arguments give. So we type `Effect_AddFaith()` without any arguments.
 
-`AddRelevantTags()`: This method will scan the card and add any relevant status tags that it has (StartEffect, SurvivalEffect, RetriggerEffect, etc.).
+`AddRelevantTags()`: This method will scan the card and add any relevant status tags that it should has (StartEffect, SurvivalEffect, RetriggerEffect, etc.).
 
 And with that, the Initiate recreation is complete!
 
 ### What if you did not want to use Effect_AddFaith?
 
-There are helper methods for making signals more manually. In this case, you would some combination of `NewSignal<T>(params string[] keys)`, `NewAnimEffect(string animKey, params string[] keys)`, and `NewSound(string soundKey, params string[] keys)`. You can also look at the implementation for `Effect_AddFaith` either on this GitHub or using the "Peek Definition" option when right-clicking the method.
+There are helper methods for making signals more manually. In this case, you would some combination of `NewSignal<T>(params string[] keys)`, `NewAnimEffect(string animKey, params string[] keys)`, and `NewSound(string soundKey, params string[] keys)`. You can also look at the implementation for `Effect_AddFaith` for the details of that. The code can be found on this GitHub repo or by using the "Peek Definition" option when right-clicking the method in Visual Studios.
 
 ## The Immortal Jellyfish
 
+<img align = "left" img width="300" height="342" alt="Jellyfish" src="https://github.com/user-attachments/assets/21a8087e-6d99-4696-a826-8f2d6007c8ee" />
+
+
 ### Planning
 
-Now, let's make a brand new card. I am envisioning a jellyfish that can never die. Let's say its effect is something like "When killed, summon a 2/2 copy of this card". As you can guess, this will be very powerful.
+Now, let's make a brand new card. Let's say it is a jellyfish that can never die. But as Moth of Sculpting shows, dying is sometimes its own reward. So instead of not dying, it summons a copy of itself: "When killed, summon a 2/2 copy of this card". As you can guess, this will be very powerful.
+
 We can make this trait a skill. Since it happens "when killed", we should give the skill a OnDeath key. The target should clearly be itself, and `MarkFactory` even has a method called `Effect_SummonCopy` method. 
-Remember to look at other card descriptions to know what the convention for wards like summon and colors for stats.
+Remember to look at other card descriptions to know what the convention for wards like summon and colors for stats. 
 
 ### Execution
 
-The code will probably look something like this
+The code will probably look something like this:
 ```C#
 //This code should be in or called by the CreateAssets method
 ModdedCard.CreateNewCard(this, CardType.Follower)
@@ -284,6 +302,31 @@ In addition, skill can be triggered by invoking channels via `Signal_InvokeSigna
 - ON_RECRUIT_RETRIGGER => "InvokeChannel[22"
 - ON_INFINITE_REFRESH_END => "InvokeChannel[23"
 
+## Animation Keys
+For the `Signal_AnimEffect` class, a string needed to determine what animation should play. Here is a list of the ones that are in the games and a card that uses it:
+
+- AE_FullBuff (Everyone)
+- AE_Faith (Initiate)
+- AE_RedBuff (Templar)
+- AE_YellowBuff (Cleric)
+- AE_YellowBuff_Empty (Cleric)
+- AE_Special (Duelist)
+- AE_GreenBuff (Hoarder)
+- AE_GreenBuff_Empty (Hoarder)
+- AE_Summon (Hound)
+- AE_Faith_Empty (Herald)
+- AE_RandomDamage (Zealot)
+- AE_RedBuff_Empty (Flagbearer)
+- AE_Special_Empty (Ritualist)
+- AE_Mana (Delver)
+- AE_EnemyGreenBuff (Devouring)
+- AE_FaithDrop (Apostle)
+- AE_Healing (GoblinPack)
+- AE_EnemyRedBuff (Hobgoblin)
+- AE_EnemyYellowBuff (CinderQueen)
+- AE_EnemyYellowBuff_Empty (CinderQueen)
+- AE_EnemyGreenBuff_Empty (Witch)
+
 ## Noble and Upgraded Cards
 - The noble version of a card has +1 to all numbers in its description.
 - This is accomplished by having a separate version of that card available (ex: InitiateNoble).
@@ -291,7 +334,7 @@ In addition, skill can be triggered by invoking channels via `Signal_InvokeSigna
 - The upgraded version of a card is their burnished variant.
 - There is no implementation to auto-generate these (or even help) at the moment.
 
-## Cookie-Cutter `MatkFactory` methods
+## Cookie-Cutter `MarkFactory` methods
 
 The following are helper methods that create an entire array of signals:
 - `Effect_AddFaith(float value = 1, float bonusDelay = 0)`
